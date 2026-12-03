@@ -1,0 +1,1192 @@
+[
+  {
+    "module": "Authentication",
+    "method": "POST",
+    "endpoint": "/api/auth/login",
+    "description": "Authenticate a user and receive a JWT token",
+    "authentication": false,
+    "roles": [],
+    "headers": { "Content-Type": "application/json" },
+    "pathVariables": {},
+    "queryParameters": {},
+    "request": {
+      "email": "faculty@testnexus.com",
+      "password": "TestNexus@123",
+      "role": "faculty"
+    },
+    "successResponse": {
+      "success": true,
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyIiwicm9sZSI6ImZhY3VsdHkifQ.sig",
+      "user": {
+        "id": 2,
+        "name": "Faculty Demo",
+        "email": "faculty@testnexus.com",
+        "role": "faculty",
+        "mustChangePassword": false,
+        "canEditProfile": false,
+        "dept": "Computer Science",
+        "subject": "Data Structures"
+      }
+    },
+    "errorResponses": [
+      { "status": 401, "body": { "success": false, "error": "Incorrect password." } },
+      { "status": 404, "body": { "success": false, "error": "No account found with that email for this role." } },
+      { "status": 400, "body": { "success": false, "error": "Validation failed", "fields": { "email": "must be a valid email" } } }
+    ],
+    "statusCodes": [200, 400, 401, 404]
+  },
+  {
+    "module": "Authentication",
+    "method": "POST",
+    "endpoint": "/api/auth/change-password",
+    "description": "Change the authenticated user's password",
+    "authentication": true,
+    "roles": ["superadmin", "faculty", "student"],
+    "headers": { "Authorization": "Bearer <token>", "Content-Type": "application/json" },
+    "pathVariables": {},
+    "queryParameters": {},
+    "request": {
+      "currentPassword": "TestNexus@123",
+      "newPassword": "MyNewSecurePass@456"
+    },
+    "successResponse": { "success": true, "message": "Password changed successfully." },
+    "errorResponses": [
+      { "status": 400, "body": { "success": false, "error": "New password must be at least 6 characters." } },
+      { "status": 401, "body": { "success": false, "error": "Current password is incorrect." } }
+    ],
+    "statusCodes": [200, 400, 401, 403]
+  },
+  {
+    "module": "Authentication",
+    "method": "POST",
+    "endpoint": "/api/auth/logout",
+    "description": "Invalidate the current JWT",
+    "authentication": true,
+    "roles": ["superadmin", "faculty", "student"],
+    "headers": { "Authorization": "Bearer <token>" },
+    "pathVariables": {},
+    "queryParameters": {},
+    "request": {},
+    "successResponse": { "success": true },
+    "errorResponses": [],
+    "statusCodes": [200, 401]
+  },
+  {
+    "module": "User Management",
+    "method": "GET",
+    "endpoint": "/api/users",
+    "description": "List all users filtered by role",
+    "authentication": true,
+    "roles": ["superadmin"],
+    "headers": { "Authorization": "Bearer <token>" },
+    "pathVariables": {},
+    "queryParameters": {
+      "role": "student",
+      "search": "aditya",
+      "page": 0,
+      "size": 50
+    },
+    "request": {},
+    "successResponse": {
+      "success": true,
+      "data": {
+        "users": [
+          {
+            "id": 3,
+            "name": "Student Demo",
+            "email": "student@testnexus.com",
+            "role": "student",
+            "mustChangePassword": false,
+            "canEditProfile": false,
+            "rollNo": "CS2021001",
+            "branch": "CSE"
+          }
+        ],
+        "total": 1,
+        "page": 0,
+        "size": 50
+      }
+    },
+    "errorResponses": [
+      { "status": 403, "body": { "success": false, "error": "Access denied." } }
+    ],
+    "statusCodes": [200, 403]
+  },
+  {
+    "module": "User Management",
+    "method": "POST",
+    "endpoint": "/api/users",
+    "description": "Create a new faculty or student account (superadmin only)",
+    "authentication": true,
+    "roles": ["superadmin"],
+    "headers": { "Authorization": "Bearer <token>", "Content-Type": "application/json" },
+    "pathVariables": {},
+    "queryParameters": {},
+    "request": {
+      "name": "Aditya Sharma",
+      "email": "aditya@college.edu",
+      "role": "student",
+      "rollNo": "CS2021001",
+      "branch": "CSE"
+    },
+    "successResponse": {
+      "success": true,
+      "data": {
+        "id": 10,
+        "name": "Aditya Sharma",
+        "email": "aditya@college.edu",
+        "role": "student",
+        "mustChangePassword": true,
+        "canEditProfile": false,
+        "rollNo": "CS2021001",
+        "branch": "CSE",
+        "tempPassword": "TestNexus@123"
+      }
+    },
+    "errorResponses": [
+      { "status": 409, "body": { "success": false, "error": "An account with this email already exists." } },
+      { "status": 400, "body": { "success": false, "error": "Validation failed", "fields": { "email": "must be valid" } } }
+    ],
+    "statusCodes": [201, 400, 403, 409]
+  },
+  {
+    "module": "User Management",
+    "method": "POST",
+    "endpoint": "/api/users/bulk",
+    "description": "Bulk-create faculty or student accounts",
+    "authentication": true,
+    "roles": ["superadmin"],
+    "headers": { "Authorization": "Bearer <token>", "Content-Type": "application/json" },
+    "pathVariables": {},
+    "queryParameters": {},
+    "request": {
+      "role": "student",
+      "users": [
+        { "name": "Priya Patel", "email": "priya@college.edu", "rollNo": "CS2021002", "branch": "CSE" },
+        { "name": "Rohit Kumar", "email": "rohit@college.edu", "rollNo": "EC2021015", "branch": "ECE" }
+      ]
+    },
+    "successResponse": {
+      "success": true,
+      "data": {
+        "added": 2,
+        "skipped": 0,
+        "errors": [],
+        "createdUsers": [
+          { "id": 11, "name": "Priya Patel", "email": "priya@college.edu", "tempPassword": "TestNexus@123" },
+          { "id": 12, "name": "Rohit Kumar", "email": "rohit@college.edu", "tempPassword": "TestNexus@123" }
+        ]
+      }
+    },
+    "errorResponses": [
+      { "status": 400, "body": { "success": false, "error": "No valid users in request." } }
+    ],
+    "statusCodes": [201, 400, 403]
+  },
+  {
+    "module": "User Management",
+    "method": "PATCH",
+    "endpoint": "/api/users/{id}",
+    "description": "Update a user's profile fields",
+    "authentication": true,
+    "roles": ["superadmin", "faculty", "student"],
+    "headers": { "Authorization": "Bearer <token>", "Content-Type": "application/json" },
+    "pathVariables": { "id": 10 },
+    "queryParameters": {},
+    "request": {
+      "name": "Aditya Kumar Sharma",
+      "email": "aditya.new@college.edu",
+      "rollNo": "CS2021001",
+      "branch": "CSE"
+    },
+    "successResponse": {
+      "success": true,
+      "data": { "id": 10, "name": "Aditya Kumar Sharma", "email": "aditya.new@college.edu", "role": "student" }
+    },
+    "errorResponses": [
+      { "status": 403, "body": { "success": false, "error": "Profile editing is not permitted for this account." } },
+      { "status": 409, "body": { "success": false, "error": "Email is already used by another account." } }
+    ],
+    "statusCodes": [200, 400, 403, 404, 409]
+  },
+  {
+    "module": "User Management",
+    "method": "DELETE",
+    "endpoint": "/api/users/{id}",
+    "description": "Delete a user account",
+    "authentication": true,
+    "roles": ["superadmin"],
+    "headers": { "Authorization": "Bearer <token>" },
+    "pathVariables": { "id": 10 },
+    "queryParameters": {},
+    "request": {},
+    "successResponse": { "success": true, "message": "User deleted." },
+    "errorResponses": [
+      { "status": 409, "body": { "success": false, "error": "Cannot delete user with existing exam attempts." } }
+    ],
+    "statusCodes": [200, 403, 404, 409]
+  },
+  {
+    "module": "User Management",
+    "method": "PATCH",
+    "endpoint": "/api/users/permissions",
+    "description": "Set edit-profile permission for one, selected, or all users of a role",
+    "authentication": true,
+    "roles": ["superadmin"],
+    "headers": { "Authorization": "Bearer <token>", "Content-Type": "application/json" },
+    "pathVariables": {},
+    "queryParameters": {},
+    "request": {
+      "role": "student",
+      "ids": [3, 4, 5],
+      "canEditProfile": true
+    },
+    "successResponse": { "success": true, "updatedCount": 3 },
+    "errorResponses": [
+      { "status": 400, "body": { "success": false, "error": "role must be faculty or student" } }
+    ],
+    "statusCodes": [200, 400, 403]
+  },
+  {
+    "module": "Question Bank",
+    "method": "GET",
+    "endpoint": "/api/questions",
+    "description": "List all questions with optional filters",
+    "authentication": true,
+    "roles": ["superadmin", "faculty"],
+    "headers": { "Authorization": "Bearer <token>" },
+    "pathVariables": {},
+    "queryParameters": {
+      "type": "mcq",
+      "subj": "CS",
+      "search": "binary search",
+      "page": 0,
+      "size": 50
+    },
+    "request": {},
+    "successResponse": {
+      "success": true,
+      "data": {
+        "questions": [
+          {
+            "id": "2",
+            "type": "mcq",
+            "subj": "CS",
+            "topic": null,
+            "difficulty": "Medium",
+            "marks": 3,
+            "questionText": "Time complexity of binary search?",
+            "optionA": "O(n)",
+            "optionB": "O(log n)",
+            "optionC": "O(n²)",
+            "optionD": "O(1)",
+            "correctOption": 1,
+            "createdAt": "2026-06-27T05:25:00"
+          }
+        ],
+        "total": 1,
+        "page": 0,
+        "size": 50
+      }
+    },
+    "errorResponses": [],
+    "statusCodes": [200, 403]
+  },
+  {
+    "module": "Question Bank",
+    "method": "POST",
+    "endpoint": "/api/questions",
+    "description": "Create a new question (MCQ, Coding, SQL, or WebDev)",
+    "authentication": true,
+    "roles": ["superadmin", "faculty"],
+    "headers": { "Authorization": "Bearer <token>", "Content-Type": "application/json" },
+    "pathVariables": {},
+    "queryParameters": {},
+    "request": {
+      "type": "coding",
+      "subj": "CS",
+      "topic": "Arrays",
+      "difficulty": "Easy",
+      "marks": 10,
+      "title": "Two Sum",
+      "description": "Return indices of two numbers that add up to target.",
+      "tags": ["Array", "Hash Map"],
+      "examples": [
+        { "inputText": "nums=[2,7,11,15], target=9", "outputText": "[0,1]" }
+      ],
+      "constraints": ["2 ≤ nums.length ≤ 10⁴"],
+      "testCases": [
+        { "inputText": "[2,7,11,15], 9", "expectedOutput": "[0,1]", "isHidden": false },
+        { "inputText": "[3,2,4], 6",     "expectedOutput": "[1,2]", "isHidden": false }
+      ]
+    },
+    "successResponse": {
+      "success": true,
+      "data": {
+        "id": "c3",
+        "type": "coding",
+        "subj": "CS",
+        "difficulty": "Easy",
+        "marks": 10,
+        "title": "Two Sum",
+        "createdAt": "2026-07-01T10:00:00"
+      }
+    },
+    "errorResponses": [
+      { "status": 400, "body": { "success": false, "error": "Validation failed", "fields": { "marks": "must be >= 1" } } }
+    ],
+    "statusCodes": [201, 400, 403]
+  },
+  {
+    "module": "Question Bank",
+    "method": "PUT",
+    "endpoint": "/api/questions/{id}",
+    "description": "Full update of an existing question",
+    "authentication": true,
+    "roles": ["superadmin", "faculty"],
+    "headers": { "Authorization": "Bearer <token>", "Content-Type": "application/json" },
+    "pathVariables": { "id": "c3" },
+    "queryParameters": {},
+    "request": {
+      "type": "coding",
+      "subj": "CS",
+      "topic": "Arrays",
+      "difficulty": "Medium",
+      "marks": 15,
+      "title": "Two Sum (Updated)",
+      "description": "Updated description.",
+      "tags": ["Array", "Hash Map"],
+      "examples": [{ "inputText": "nums=[2,7,11,15], target=9", "outputText": "[0,1]" }],
+      "constraints": ["2 ≤ nums.length ≤ 10⁵"],
+      "testCases": [{ "inputText": "[2,7,11,15], 9", "expectedOutput": "[0,1]", "isHidden": false }]
+    },
+    "successResponse": {
+      "success": true,
+      "data": { "id": "c3", "title": "Two Sum (Updated)", "difficulty": "Medium", "marks": 15 }
+    },
+    "errorResponses": [
+      { "status": 404, "body": { "success": false, "error": "Question not found." } }
+    ],
+    "statusCodes": [200, 400, 403, 404]
+  },
+  {
+    "module": "Question Bank",
+    "method": "DELETE",
+    "endpoint": "/api/questions/{id}",
+    "description": "Delete a question from the bank",
+    "authentication": true,
+    "roles": ["superadmin", "faculty"],
+    "headers": { "Authorization": "Bearer <token>" },
+    "pathVariables": { "id": "c3" },
+    "queryParameters": {},
+    "request": {},
+    "successResponse": { "success": true },
+    "errorResponses": [
+      { "status": 409, "body": { "success": false, "error": "Question is used in one or more active exams." } }
+    ],
+    "statusCodes": [200, 403, 404, 409]
+  },
+  {
+    "module": "Exams",
+    "method": "GET",
+    "endpoint": "/api/exams",
+    "description": "List exams — students see only active; faculty see own; superadmin sees all",
+    "authentication": true,
+    "roles": ["superadmin", "faculty", "student"],
+    "headers": { "Authorization": "Bearer <token>" },
+    "pathVariables": {},
+    "queryParameters": {
+      "status": "active",
+      "createdBy": 2,
+      "page": 0,
+      "size": 20
+    },
+    "request": {},
+    "successResponse": {
+      "success": true,
+      "data": {
+        "exams": [
+          {
+            "id": 1,
+            "title": "Sample Aptitude Test",
+            "mode": "mcq",
+            "durationMinutes": 30,
+            "examDate": null,
+            "startTime": null,
+            "endTime": null,
+            "instructions": "Answer all questions to the best of your ability.",
+            "showResult": true,
+            "isFinalExam": false,
+            "webcamEnabled": true,
+            "randomizeQuestions": false,
+            "randomizeOptions": false,
+            "status": "active",
+            "createdBy": { "id": 2, "name": "Faculty Demo" },
+            "reviewedBy": null,
+            "rejectReason": null,
+            "approvedAt": null,
+            "questionCount": 5
+          }
+        ],
+        "total": 1
+      }
+    },
+    "errorResponses": [],
+    "statusCodes": [200, 403]
+  },
+  {
+    "module": "Exams",
+    "method": "POST",
+    "endpoint": "/api/exams",
+    "description": "Create a new exam",
+    "authentication": true,
+    "roles": ["faculty", "superadmin"],
+    "headers": { "Authorization": "Bearer <token>", "Content-Type": "application/json" },
+    "pathVariables": {},
+    "queryParameters": {},
+    "request": {
+      "title": "Mid-Semester CS Exam",
+      "mode": "both",
+      "durationMinutes": 75,
+      "examDate": "2026-08-15",
+      "startTime": "10:00",
+      "endTime": "11:15",
+      "instructions": "No calculators allowed.",
+      "showResult": true,
+      "isFinalExam": false,
+      "webcamEnabled": true,
+      "randomizeQuestions": true,
+      "randomizeOptions": false,
+      "questionIds": ["1", "2", "3", "c1", "c2"],
+      "submitForApproval": false
+    },
+    "successResponse": {
+      "success": true,
+      "data": {
+        "id": 5,
+        "title": "Mid-Semester CS Exam",
+        "status": "draft",
+        "createdAt": "2026-07-01T09:00:00"
+      }
+    },
+    "errorResponses": [
+      { "status": 400, "body": { "success": false, "error": "Validation failed", "fields": { "title": "required" } } }
+    ],
+    "statusCodes": [201, 400, 403]
+  },
+  {
+    "module": "Exams",
+    "method": "PUT",
+    "endpoint": "/api/exams/{id}",
+    "description": "Full update of an exam",
+    "authentication": true,
+    "roles": ["faculty", "superadmin"],
+    "headers": { "Authorization": "Bearer <token>", "Content-Type": "application/json" },
+    "pathVariables": { "id": 5 },
+    "queryParameters": {},
+    "request": {
+      "title": "Mid-Semester CS Exam (Revised)",
+      "mode": "both",
+      "durationMinutes": 90,
+      "examDate": "2026-08-15",
+      "startTime": "10:00",
+      "endTime": "11:30",
+      "instructions": "No calculators. Read carefully.",
+      "showResult": true,
+      "isFinalExam": false,
+      "webcamEnabled": true,
+      "randomizeQuestions": true,
+      "randomizeOptions": true,
+      "questionIds": ["1", "2", "3", "4", "5", "c1", "c2"],
+      "submitForApproval": false
+    },
+    "successResponse": {
+      "success": true,
+      "data": { "id": 5, "title": "Mid-Semester CS Exam (Revised)", "status": "draft" }
+    },
+    "errorResponses": [
+      { "status": 400, "body": { "success": false, "error": "Cannot edit an active exam." } }
+    ],
+    "statusCodes": [200, 400, 403, 404]
+  },
+  {
+    "module": "Exams",
+    "method": "DELETE",
+    "endpoint": "/api/exams/{id}",
+    "description": "Delete an exam",
+    "authentication": true,
+    "roles": ["faculty", "superadmin"],
+    "headers": { "Authorization": "Bearer <token>" },
+    "pathVariables": { "id": 5 },
+    "queryParameters": {},
+    "request": {},
+    "successResponse": { "success": true },
+    "errorResponses": [
+      { "status": 403, "body": { "success": false, "error": "Not your exam." } }
+    ],
+    "statusCodes": [200, 403, 404]
+  },
+  {
+    "module": "Exams",
+    "method": "PATCH",
+    "endpoint": "/api/exams/{id}/submit",
+    "description": "Submit a draft exam for Head Admin approval",
+    "authentication": true,
+    "roles": ["faculty"],
+    "headers": { "Authorization": "Bearer <token>" },
+    "pathVariables": { "id": 5 },
+    "queryParameters": {},
+    "request": {},
+    "successResponse": {
+      "success": true,
+      "data": { "id": 5, "status": "pending_approval" }
+    },
+    "errorResponses": [
+      { "status": 400, "body": { "success": false, "error": "Exam must be in draft or rejected status to submit." } }
+    ],
+    "statusCodes": [200, 400, 403, 404]
+  },
+  {
+    "module": "Exams",
+    "method": "PATCH",
+    "endpoint": "/api/exams/{id}/approve",
+    "description": "Approve an exam for student access",
+    "authentication": true,
+    "roles": ["superadmin", "faculty"],
+    "headers": { "Authorization": "Bearer <token>", "Content-Type": "application/json" },
+    "pathVariables": { "id": 5 },
+    "queryParameters": {},
+    "request": {},
+    "successResponse": {
+      "success": true,
+      "data": { "id": 5, "status": "active", "approvedAt": "2026-07-01T10:00:00", "reviewedBy": { "id": 1, "name": "TestNexus Head Admin" } }
+    },
+    "errorResponses": [
+      { "status": 400, "body": { "success": false, "error": "Only pending_approval exams can be approved." } }
+    ],
+    "statusCodes": [200, 400, 403, 404]
+  },
+  {
+    "module": "Exams",
+    "method": "PATCH",
+    "endpoint": "/api/exams/{id}/reject",
+    "description": "Reject an exam with a reason",
+    "authentication": true,
+    "roles": ["superadmin", "faculty"],
+    "headers": { "Authorization": "Bearer <token>", "Content-Type": "application/json" },
+    "pathVariables": { "id": 5 },
+    "queryParameters": {},
+    "request": { "reason": "Please add at least 10 MCQ questions." },
+    "successResponse": {
+      "success": true,
+      "data": { "id": 5, "status": "rejected", "rejectReason": "Please add at least 10 MCQ questions." }
+    },
+    "errorResponses": [],
+    "statusCodes": [200, 400, 403, 404]
+  },
+  {
+    "module": "Exams",
+    "method": "PATCH",
+    "endpoint": "/api/exams/{id}/close",
+    "description": "Close an exam",
+    "authentication": true,
+    "roles": ["faculty", "superadmin"],
+    "headers": { "Authorization": "Bearer <token>" },
+    "pathVariables": { "id": 5 },
+    "queryParameters": {},
+    "request": {},
+    "successResponse": { "success": true, "data": { "id": 5, "status": "closed" } },
+    "errorResponses": [],
+    "statusCodes": [200, 403, 404]
+  },
+  {
+    "module": "Exams",
+    "method": "PATCH",
+    "endpoint": "/api/exams/{id}/open",
+    "description": "Re-open a closed exam",
+    "authentication": true,
+    "roles": ["faculty", "superadmin"],
+    "headers": { "Authorization": "Bearer <token>" },
+    "pathVariables": { "id": 5 },
+    "queryParameters": {},
+    "request": {},
+    "successResponse": { "success": true, "data": { "id": 5, "status": "active" } },
+    "errorResponses": [],
+    "statusCodes": [200, 403, 404]
+  },
+  {
+    "module": "Exams",
+    "method": "PATCH",
+    "endpoint": "/api/exams/{id}/toggle-result",
+    "description": "Toggle result visibility for students",
+    "authentication": true,
+    "roles": ["faculty", "superadmin"],
+    "headers": { "Authorization": "Bearer <token>" },
+    "pathVariables": { "id": 5 },
+    "queryParameters": {},
+    "request": {},
+    "successResponse": { "success": true, "data": { "id": 5, "showResult": false } },
+    "errorResponses": [],
+    "statusCodes": [200, 403, 404]
+  },
+  {
+    "module": "Exams",
+    "method": "POST",
+    "endpoint": "/api/exams/{id}/bulk-questions",
+    "description": "Bulk-add MCQ questions to an exam from Excel-parsed data",
+    "authentication": true,
+    "roles": ["faculty", "superadmin"],
+    "headers": { "Authorization": "Bearer <token>", "Content-Type": "application/json" },
+    "pathVariables": { "id": 5 },
+    "queryParameters": {},
+    "request": {
+      "questions": [
+        {
+          "subj": "CS", "topic": "OS", "difficulty": "Easy", "marks": 2,
+          "questionText": "What is a process?",
+          "optionA": "A running program", "optionB": "A file", "optionC": "A CPU", "optionD": "RAM",
+          "correctOption": 0
+        }
+      ]
+    },
+    "successResponse": {
+      "success": true,
+      "data": { "added": 1, "skipped": 0, "errors": [] }
+    },
+    "errorResponses": [],
+    "statusCodes": [201, 400, 403, 404]
+  },
+  {
+    "module": "Exam Attempts",
+    "method": "POST",
+    "endpoint": "/api/exams/{id}/start",
+    "description": "Start an exam attempt — validates access and returns shuffled questions",
+    "authentication": true,
+    "roles": ["student"],
+    "headers": { "Authorization": "Bearer <token>" },
+    "pathVariables": { "id": 1 },
+    "queryParameters": {},
+    "request": {},
+    "successResponse": {
+      "success": true,
+      "data": {
+        "attemptId": 42,
+        "exam": {
+          "id": 1,
+          "title": "Sample Aptitude Test",
+          "mode": "mcq",
+          "durationMinutes": 30,
+          "instructions": "Answer all questions to the best of your ability.",
+          "webcamEnabled": true,
+          "questions": [
+            {
+              "id": "2", "type": "mcq", "subj": "CS", "difficulty": "Medium", "marks": 3,
+              "questionText": "Time complexity of binary search?",
+              "optionA": "O(n)", "optionB": "O(log n)", "optionC": "O(n²)", "optionD": "O(1)"
+            }
+          ]
+        },
+        "timeLeftSeconds": 1800
+      }
+    },
+    "errorResponses": [
+      { "status": 403, "body": { "success": false, "error": "Exam access window is closed." } },
+      { "status": 409, "body": { "success": false, "error": "You have already submitted this exam." } }
+    ],
+    "statusCodes": [200, 403, 404, 409]
+  },
+  {
+    "module": "Exam Attempts",
+    "method": "POST",
+    "endpoint": "/api/exams/{id}/submit",
+    "description": "Submit a completed exam attempt with all answers",
+    "authentication": true,
+    "roles": ["student"],
+    "headers": { "Authorization": "Bearer <token>", "Content-Type": "application/json" },
+    "pathVariables": { "id": 1 },
+    "queryParameters": {},
+    "request": {
+      "attemptId": 42,
+      "submitReason": "manual",
+      "timeUsedSeconds": 1440,
+      "tabCount": 1,
+      "faceNoFaceCount": 0,
+      "faceMultiCount": 0,
+      "mcqAnswers": { "1": 2, "2": 1, "3": 2, "4": 2, "5": 0 },
+      "reviewedQuestionIds": ["3"],
+      "codeSubmissions": [],
+      "sqlSubmissions": [],
+      "webSubmissions": []
+    },
+    "successResponse": {
+      "success": true,
+      "data": {
+        "attemptId": 42,
+        "mcqScore": 10, "mcqTotal": 11,
+        "codeScore": 0,  "codeTotal": 0,
+        "sqlScore": 0,   "sqlTotal": 0,
+        "webScore": 0,   "webTotal": 0,
+        "totalScore": 10, "grandTotal": 11,
+        "percentage": 91,
+        "grade": "A+",
+        "pass": true,
+        "showResult": true,
+        "isFinalExam": false
+      }
+    },
+    "errorResponses": [
+      { "status": 400, "body": { "success": false, "error": "attemptId does not match the active session." } }
+    ],
+    "statusCodes": [200, 400, 403, 404]
+  },
+  {
+    "module": "Exam Attempts",
+    "method": "POST",
+    "endpoint": "/api/exams/{id}/run-code",
+    "description": "SERVER-SIDE code execution against test cases — FRONTEND MOCK / BACKEND REQUIRED",
+    "authentication": true,
+    "roles": ["student"],
+    "headers": { "Authorization": "Bearer <token>", "Content-Type": "application/json" },
+    "pathVariables": { "id": 1 },
+    "queryParameters": {},
+    "request": {
+      "questionId": "c1",
+      "language": "python",
+      "code": "def solution(nums, target):\n    seen = {}\n    for i, num in enumerate(nums):\n        comp = target - num\n        if comp in seen:\n            return [seen[comp], i]\n        seen[num] = i\n    return []"
+    },
+    "successResponse": {
+      "success": true,
+      "data": {
+        "results": ["pass", "pass"],
+        "details": [
+          { "testCase": 1, "status": "pass", "input": "[2,7,11,15], 9", "expected": "[0,1]", "actual": "[0,1]", "timeMs": 12 },
+          { "testCase": 2, "status": "pass", "input": "[3,2,4], 6",     "expected": "[1,2]", "actual": "[1,2]", "timeMs": 9 }
+        ]
+      }
+    },
+    "errorResponses": [
+      { "status": 400, "body": { "success": false, "error": "Unsupported language." } }
+    ],
+    "statusCodes": [200, 400, 403]
+  },
+  {
+    "module": "Exam Attempts",
+    "method": "POST",
+    "endpoint": "/api/exams/{id}/run-sql",
+    "description": "Execute a SQL query in sandbox — FRONTEND MOCK / BACKEND REQUIRED",
+    "authentication": true,
+    "roles": ["student"],
+    "headers": { "Authorization": "Bearer <token>", "Content-Type": "application/json" },
+    "pathVariables": { "id": 1 },
+    "queryParameters": {},
+    "request": {
+      "questionId": "s1",
+      "sql": "SELECT * FROM employees;"
+    },
+    "successResponse": {
+      "success": true,
+      "data": {
+        "rows": [
+          { "id": 1, "name": "Alice", "dept": "Engineering", "salary": 90000 },
+          { "id": 2, "name": "Bob",   "dept": "Marketing",   "salary": 75000 }
+        ],
+        "error": null
+      }
+    },
+    "errorResponses": [
+      { "status": 400, "body": { "success": false, "error": "SQL execution error: syntax error near SELECT" } }
+    ],
+    "statusCodes": [200, 400, 403]
+  },
+  {
+    "module": "Results",
+    "method": "GET",
+    "endpoint": "/api/results",
+    "description": "List exam results — students see own only",
+    "authentication": true,
+    "roles": ["superadmin", "faculty", "student"],
+    "headers": { "Authorization": "Bearer <token>" },
+    "pathVariables": {},
+    "queryParameters": {
+      "examId": 1,
+      "studentId": 3,
+      "page": 0,
+      "size": 20
+    },
+    "request": {},
+    "successResponse": {
+      "success": true,
+      "data": {
+        "results": [
+          {
+            "id": 42,
+            "examId": 1, "examTitle": "Sample Aptitude Test",
+            "studentId": 3, "studentName": "Student Demo",
+            "percentage": 91, "grade": "A+", "pass": true,
+            "mcqScore": 10, "mcqTotal": 11,
+            "submitReason": "manual", "tabCount": 1,
+            "submittedAt": "2026-07-01T11:40:00",
+            "showResult": true, "isFinalExam": false,
+            "certificateIssued": false, "certId": null
+          }
+        ],
+        "total": 1
+      }
+    },
+    "errorResponses": [],
+    "statusCodes": [200, 403]
+  },
+  {
+    "module": "Results",
+    "method": "GET",
+    "endpoint": "/api/results/{attemptId}",
+    "description": "Get detailed result for a single attempt with per-question breakdown",
+    "authentication": true,
+    "roles": ["superadmin", "faculty", "student"],
+    "headers": { "Authorization": "Bearer <token>" },
+    "pathVariables": { "attemptId": 42 },
+    "queryParameters": {},
+    "request": {},
+    "successResponse": {
+      "success": true,
+      "data": {
+        "id": 42, "examId": 1, "examTitle": "Sample Aptitude Test",
+        "percentage": 91, "grade": "A+", "pass": true,
+        "submitReason": "manual", "tabCount": 1,
+        "faceNoFaceCount": 0, "faceMultiCount": 0,
+        "timeUsedSeconds": 1440,
+        "mcqAnswers": [
+          {
+            "questionId": "1",
+            "questionText": "If 2x + 5 = 15, what is x?",
+            "optionA": "3", "optionB": "4", "optionC": "5", "optionD": "6",
+            "selectedOption": 2,
+            "correctOption": 2,
+            "isCorrect": true,
+            "markedReview": false,
+            "marks": 2
+          }
+        ],
+        "codeSubmissions": [],
+        "sqlSubmissions": [],
+        "webSubmissions": []
+      }
+    },
+    "errorResponses": [
+      { "status": 403, "body": { "success": false, "error": "Not your result." } },
+      { "status": 404, "body": { "success": false, "error": "Attempt not found." } }
+    ],
+    "statusCodes": [200, 403, 404]
+  },
+  {
+    "module": "Results",
+    "method": "GET",
+    "endpoint": "/api/results/export",
+    "description": "Export exam results as CSV or PDF — FRONTEND MOCK / BACKEND REQUIRED",
+    "authentication": true,
+    "roles": ["superadmin", "faculty"],
+    "headers": { "Authorization": "Bearer <token>" },
+    "pathVariables": {},
+    "queryParameters": { "examId": 1, "format": "csv" },
+    "request": {},
+    "successResponse": "File binary stream (Content-Disposition: attachment; filename=results-exam-1.csv)",
+    "errorResponses": [
+      { "status": 400, "body": { "success": false, "error": "examId is required." } }
+    ],
+    "statusCodes": [200, 400, 403]
+  },
+  {
+    "module": "Certificates",
+    "method": "GET",
+    "endpoint": "/api/certificates",
+    "description": "List certificates — students see own only",
+    "authentication": true,
+    "roles": ["superadmin", "student"],
+    "headers": { "Authorization": "Bearer <token>" },
+    "pathVariables": {},
+    "queryParameters": { "studentId": 3, "examId": 1, "page": 0, "size": 20 },
+    "request": {},
+    "successResponse": {
+      "success": true,
+      "data": {
+        "certificates": [
+          {
+            "id": 1, "certId": "TN-2026-K3J9F-A1F9",
+            "studentName": "Student Demo",
+            "examTitle": "Final Aptitude Test",
+            "percentage": 85, "grade": "A",
+            "issuedAt": "2026-07-02T09:00:00",
+            "issuedBy": "TestNexus Head Admin"
+          }
+        ]
+      }
+    },
+    "errorResponses": [],
+    "statusCodes": [200, 403]
+  },
+  {
+    "module": "Certificates",
+    "method": "POST",
+    "endpoint": "/api/certificates",
+    "description": "Issue a certificate for a passed Final Exam attempt",
+    "authentication": true,
+    "roles": ["superadmin"],
+    "headers": { "Authorization": "Bearer <token>", "Content-Type": "application/json" },
+    "pathVariables": {},
+    "queryParameters": {},
+    "request": { "attemptId": 42 },
+    "successResponse": {
+      "success": true,
+      "data": {
+        "certId": "TN-2026-K3J9F-A1F9",
+        "studentName": "Student Demo",
+        "examTitle": "Final Aptitude Test",
+        "percentage": 85, "grade": "A",
+        "issuedAt": "2026-07-02T09:00:00"
+      }
+    },
+    "errorResponses": [
+      { "status": 400, "body": { "success": false, "error": "Student did not pass this exam." } },
+      { "status": 400, "body": { "success": false, "error": "This exam is not marked as a Final Exam." } },
+      { "status": 409, "body": { "success": false, "error": "Certificate already issued for this attempt." } }
+    ],
+    "statusCodes": [201, 400, 403, 404, 409]
+  },
+  {
+    "module": "Certificates",
+    "method": "GET",
+    "endpoint": "/api/certificates/{certId}",
+    "description": "Verify a certificate by its public cert ID (public endpoint)",
+    "authentication": false,
+    "roles": [],
+    "headers": {},
+    "pathVariables": { "certId": "TN-2026-K3J9F-A1F9" },
+    "queryParameters": {},
+    "request": {},
+    "successResponse": {
+      "success": true,
+      "data": {
+        "certId": "TN-2026-K3J9F-A1F9",
+        "studentName": "Student Demo",
+        "examTitle": "Final Aptitude Test",
+        "percentage": 85, "grade": "A",
+        "issuedAt": "2026-07-02T09:00:00",
+        "valid": true
+      }
+    },
+    "errorResponses": [
+      { "status": 404, "body": { "success": false, "error": "Certificate not found.", "valid": false } }
+    ],
+    "statusCodes": [200, 404]
+  },
+  {
+    "module": "Analytics",
+    "method": "GET",
+    "endpoint": "/api/analytics/summary",
+    "description": "Platform-wide analytics summary",
+    "authentication": true,
+    "roles": ["superadmin", "faculty"],
+    "headers": { "Authorization": "Bearer <token>" },
+    "pathVariables": {},
+    "queryParameters": {},
+    "request": {},
+    "successResponse": {
+      "success": true,
+      "data": {
+        "totalSubmissions": 145,
+        "passRate": 82,
+        "avgScore": 74,
+        "totalExams": 12,
+        "scoreDistribution": {
+          "90to100": 18,
+          "75to89": 52,
+          "60to74": 49,
+          "below60": 26
+        },
+        "examPerformance": [
+          {
+            "examId": 1,
+            "examTitle": "Sample Aptitude Test",
+            "submissions": 35,
+            "avgScore": 78,
+            "passRate": 88
+          }
+        ]
+      }
+    },
+    "errorResponses": [],
+    "statusCodes": [200, 403]
+  },
+  {
+    "module": "Analytics",
+    "method": "GET",
+    "endpoint": "/api/analytics/exams/{examId}",
+    "description": "Detailed per-exam analytics including per-subject breakdown",
+    "authentication": true,
+    "roles": ["superadmin", "faculty"],
+    "headers": { "Authorization": "Bearer <token>" },
+    "pathVariables": { "examId": 1 },
+    "queryParameters": {},
+    "request": {},
+    "successResponse": {
+      "success": true,
+      "data": {
+        "examId": 1,
+        "examTitle": "Sample Aptitude Test",
+        "totalSubmissions": 35,
+        "avgScore": 78,
+        "passRate": 88,
+        "bySubject": [
+          { "subj": "Math", "correct": 22, "total": 35, "pct": 63, "level": "moderate" },
+          { "subj": "CS",   "correct": 31, "total": 35, "pct": 89, "level": "strong" }
+        ],
+        "questionDifficulty": [
+          {
+            "questionId": "1",
+            "questionText": "If 2x + 5 = 15, what is x?",
+            "correctCount": 30, "total": 35, "pct": 86,
+            "difficulty": "Easy"
+          }
+        ]
+      }
+    },
+    "errorResponses": [
+      { "status": 404, "body": { "success": false, "error": "Exam not found." } }
+    ],
+    "statusCodes": [200, 403, 404]
+  },
+  {
+    "module": "Notifications",
+    "method": "POST",
+    "endpoint": "/api/notifications/send-credentials",
+    "description": "Send credential email to a newly created user — FRONTEND MOCK / BACKEND REQUIRED",
+    "authentication": true,
+    "roles": ["superadmin"],
+    "headers": { "Authorization": "Bearer <token>", "Content-Type": "application/json" },
+    "pathVariables": {},
+    "queryParameters": {},
+    "request": {
+      "userId": 10,
+      "name": "Aditya Sharma",
+      "email": "aditya@college.edu",
+      "password": "TestNexus@123",
+      "role": "student"
+    },
+    "successResponse": {
+      "success": true,
+      "data": { "emailLogId": 7, "status": "sent", "sentAt": "2026-07-01T09:05:00" }
+    },
+    "errorResponses": [
+      { "status": 500, "body": { "success": false, "error": "Email delivery failed — queued for retry." } }
+    ],
+    "statusCodes": [200, 400, 403, 500]
+  },
+  {
+    "module": "Notifications",
+    "method": "GET",
+    "endpoint": "/api/notifications/email-log",
+    "description": "Return the email delivery audit log",
+    "authentication": true,
+    "roles": ["superadmin"],
+    "headers": { "Authorization": "Bearer <token>" },
+    "pathVariables": {},
+    "queryParameters": { "status": "sent", "page": 0, "size": 50 },
+    "request": {},
+    "successResponse": {
+      "success": true,
+      "data": {
+        "emails": [
+          {
+            "id": 7,
+            "recipientEmail": "aditya@college.edu",
+            "recipientName": "Aditya Sharma",
+            "role": "student",
+            "subject": "Your TestNexus Student account has been created",
+            "status": "sent",
+            "sentAt": "2026-07-01T09:05:00"
+          }
+        ],
+        "total": 7
+      }
+    },
+    "errorResponses": [],
+    "statusCodes": [200, 403]
+  },
+  {
+    "module": "Exam Feedback",
+    "method": "POST",
+    "endpoint": "/api/feedback",
+    "description": "Submit post-exam feedback — FRONTEND MOCK / BACKEND REQUIRED",
+    "authentication": true,
+    "roles": ["student"],
+    "headers": { "Authorization": "Bearer <token>", "Content-Type": "application/json" },
+    "pathVariables": {},
+    "queryParameters": {},
+    "request": {
+      "attemptId": 42,
+      "ratingOverall": 4,
+      "ratingMcq": 5,
+      "ratingCoding": null,
+      "ratingSql": null,
+      "ratingWebdev": null,
+      "ratingDifficulty": 3,
+      "ratingInterface": 4,
+      "issuesReported": ["Timer too short"],
+      "additionalComments": "Great platform, loved the webcam proctoring feature."
+    },
+    "successResponse": {
+      "success": true,
+      "data": { "id": 1, "submittedAt": "2026-07-01T11:45:00" }
+    },
+    "errorResponses": [
+      { "status": 409, "body": { "success": false, "error": "Feedback already submitted for this attempt." } }
+    ],
+    "statusCodes": [201, 400, 403, 409]
+  },
+  {
+    "module": "Profile",
+    "method": "GET",
+    "endpoint": "/api/profile",
+    "description": "Get the authenticated user's own profile",
+    "authentication": true,
+    "roles": ["superadmin", "faculty", "student"],
+    "headers": { "Authorization": "Bearer <token>" },
+    "pathVariables": {},
+    "queryParameters": {},
+    "request": {},
+    "successResponse": {
+      "success": true,
+      "data": {
+        "id": 2, "name": "Faculty Demo", "email": "faculty@testnexus.com",
+        "role": "faculty", "dept": "Computer Science", "subject": "Data Structures",
+        "mustChangePassword": false, "canEditProfile": false
+      }
+    },
+    "errorResponses": [],
+    "statusCodes": [200, 401]
+  },
+  {
+    "module": "Profile",
+    "method": "PATCH",
+    "endpoint": "/api/profile",
+    "description": "Update own profile details",
+    "authentication": true,
+    "roles": ["superadmin", "faculty", "student"],
+    "headers": { "Authorization": "Bearer <token>", "Content-Type": "application/json" },
+    "pathVariables": {},
+    "queryParameters": {},
+    "request": {
+      "name": "Faculty Updated Name",
+      "dept": "Information Technology",
+      "subject": "Algorithms"
+    },
+    "successResponse": {
+      "success": true,
+      "data": { "id": 2, "name": "Faculty Updated Name", "dept": "Information Technology", "subject": "Algorithms" }
+    },
+    "errorResponses": [
+      { "status": 403, "body": { "success": false, "error": "Profile editing is not permitted for this account. Contact your Head Admin." } }
+    ],
+    "statusCodes": [200, 400, 403]
+  }
+]

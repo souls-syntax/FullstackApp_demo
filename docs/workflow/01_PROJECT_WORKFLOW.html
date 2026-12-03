@@ -1,0 +1,440 @@
+<style>
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0
+    }
+
+    body {
+        font-family: var(--font-sans)
+    }
+
+    .wrap {
+        padding: 1.5rem 0
+    }
+
+    .hero {
+        margin-bottom: 2rem
+    }
+
+    .hero h1 {
+        font-size: 22px;
+        font-weight: 500;
+        color: var(--color-text-primary);
+        margin-bottom: .25rem
+    }
+
+    .hero p {
+        font-size: 14px;
+        color: var(--color-text-secondary);
+        line-height: 1.6
+    }
+
+    .phase-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 0
+    }
+
+    .phase {
+        border: 0.5px solid var(--color-border-tertiary);
+        border-radius: var(--border-radius-lg);
+        overflow: hidden;
+        margin-bottom: 12px
+    }
+
+    .phase-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 16px;
+        cursor: pointer;
+        background: var(--color-background-primary);
+        transition: background .15s;
+        user-select: none
+    }
+
+    .phase-header:hover {
+        background: var(--color-background-secondary)
+    }
+
+    .phase-num {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 500;
+        flex-shrink: 0
+    }
+
+    .phase-title {
+        font-size: 15px;
+        font-weight: 500;
+        color: var(--color-text-primary);
+        flex: 1
+    }
+
+    .phase-tag {
+        font-size: 11px;
+        padding: 3px 9px;
+        border-radius: 20px;
+        font-weight: 500
+    }
+
+    .chevron {
+        font-size: 16px;
+        color: var(--color-text-tertiary);
+        transition: transform .2s
+    }
+
+    .chevron.open {
+        transform: rotate(180deg)
+    }
+
+    .phase-body {
+        display: none;
+        border-top: 0.5px solid var(--color-border-tertiary);
+        background: var(--color-background-secondary)
+    }
+
+    .phase-body.open {
+        display: block
+    }
+
+    .steps {
+        display: flex;
+        flex-direction: column;
+        gap: 0
+    }
+
+    .step {
+        display: flex;
+        gap: 12px;
+        padding: 12px 16px;
+        border-bottom: 0.5px solid var(--color-border-tertiary)
+    }
+
+    .step:last-child {
+        border-bottom: none
+    }
+
+    .step-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: var(--border-radius-md);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 17px;
+        flex-shrink: 0;
+        margin-top: 1px
+    }
+
+    .step-content {
+        flex: 1;
+        min-width: 0
+    }
+
+    .step-label {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--color-text-primary);
+        margin-bottom: 3px
+    }
+
+    .step-desc {
+        font-size: 12px;
+        color: var(--color-text-secondary);
+        line-height: 1.55
+    }
+
+    .pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin-top: 7px
+    }
+
+    .pill {
+        font-size: 11px;
+        padding: 2px 8px;
+        border-radius: 20px;
+        font-weight: 500;
+        border: 0.5px solid
+    }
+
+    .flow-wrap {
+        margin-top: 2rem;
+        border: 0.5px solid var(--color-border-tertiary);
+        border-radius: var(--border-radius-lg);
+        overflow: hidden
+    }
+
+    .flow-title {
+        padding: 12px 16px;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--color-text-secondary);
+        border-bottom: 0.5px solid var(--color-border-tertiary);
+        background: var(--color-background-primary)
+    }
+
+    .flow-steps {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0;
+        padding: 16px;
+        align-items: center
+    }
+
+    .flow-node {
+        font-size: 11px;
+        font-weight: 500;
+        padding: 5px 10px;
+        border-radius: 20px;
+        border: 0.5px solid;
+        white-space: nowrap;
+        cursor: default
+    }
+
+    .flow-arrow {
+        font-size: 14px;
+        color: var(--color-text-tertiary);
+        margin: 0 4px
+    }
+</style>
+<div class="wrap">
+    <div class="hero">
+        <h1>Online Examination System — Project Workflow</h1>
+        <p>Full functional flow from admin setup to certificate download & analytics. Click any phase to expand.</p>
+    </div>
+
+    <div class="phase-grid" id="phases"></div>
+
+    <div class="flow-wrap">
+        <div class="flow-title">Complete flow summary</div>
+        <div class="flow-steps" id="flow"></div>
+    </div>
+</div>
+
+<script>
+    const phases = [
+        {
+            num: "01", title: "Initial System Setup", owner: "admin", color: "#534AB7", bg: "#EEEDFE", tbg: "#CECBF6", tc: "#3C3489",
+            steps: [
+                { icon: "🗄️", label: "Database initialization", desc: "System bootstraps with two roles: Admin and Student.", pills: ["ADMIN", "STUDENT"] },
+                { icon: "👤", label: "Admin account seeded", desc: "Initial admin inserted manually with email, password, and ROLE=ADMIN.", pills: ["Email", "Password", "Role=ADMIN"] }
+            ]
+        },
+        {
+            num: "02", title: "Authentication Module", owner: "backend", color: "#0F6E56", bg: "#E1F5EE", tbg: "#9FE1CB", tc: "#085041",
+            steps: [
+                { icon: "📝", label: "Student registration form", desc: "Collects name, email, password, confirm password, branch, year, roll number.", pills: ["Email unique", "Password ≥ 8 chars", "Roll number unique"] },
+                { icon: "💾", label: "Save to users table", desc: "Stores id, name, email, hashed password, role=STUDENT, branch, year, roll_no, created_at." },
+                { icon: "🔐", label: "Login", desc: "Verifies email, password, account active. Generates JWT access token.", pills: ["JWT Token", "role: ADMIN | STUDENT"] }
+            ]
+        },
+        {
+            num: "03", title: "Admin Dashboard", owner: "admin", color: "#534AB7", bg: "#EEEDFE", tbg: "#CECBF6", tc: "#3C3489",
+            steps: [
+                { icon: "🖥️", label: "Admin views", desc: "Dashboard, Users, Question Bank, Exams, Results, Analytics, Proctor Logs, Certificates.", pills: ["Dashboard", "Users", "Exams", "Results", "Analytics", "Proctor Logs", "Certificates"] }
+            ]
+        },
+        {
+            num: "04", title: "Student Management", owner: "admin", color: "#534AB7", bg: "#EEEDFE", tbg: "#CECBF6", tc: "#3C3489",
+            steps: [
+                { icon: "➕", label: "Add student", desc: "Admin fills name, email, branch, year, roll number, password — saved to users table." },
+                { icon: "📋", label: "View students", desc: "Retrieves name, email, branch, year, roll number, active status." },
+                { icon: "🚫", label: "Disable student", desc: "Sets is_active=false on the user record." }
+            ]
+        },
+        {
+            num: "05", title: "Question Bank Management", owner: "admin", color: "#534AB7", bg: "#EEEDFE", tbg: "#CECBF6", tc: "#3C3489",
+            steps: [
+                { icon: "✅", label: "MCQ creation", desc: "Question, subject, topic, difficulty, 4 options, correct option, marks.", pills: ["questions", "mcq_options"] },
+                { icon: "💻", label: "Coding question", desc: "Title, description, constraints, difficulty, marks, tags, test cases (input + expected output).", pills: ["questions", "coding_problems", "coding_test_cases"] },
+                { icon: "🗃️", label: "SQL question", desc: "Title, description, schema, expected output, marks.", pills: ["questions", "sql_problems"] },
+                { icon: "🌐", label: "Web dev question", desc: "Title, description, starter HTML, evaluation criteria, marks.", pills: ["questions", "webdev_problems"] }
+            ]
+        },
+        {
+            num: "06", title: "Exam Creation", owner: "admin", color: "#534AB7", bg: "#EEEDFE", tbg: "#CECBF6", tc: "#3C3489",
+            steps: [
+                { icon: "📄", label: "Basic details", desc: "Exam title, instructions, duration, date, start time, end time." },
+                { icon: "⚙️", label: "Settings", desc: "Show result immediately, show certificate, question randomization — all Yes/No toggles." },
+                { icon: "❓", label: "Select questions", desc: "Admin picks MCQ, Coding, SQL, Web Dev questions from the bank. Saved to exam_questions.", pills: ["MCQ", "Coding", "SQL", "Web Dev"] }
+            ]
+        },
+        {
+            num: "07", title: "Student Dashboard", owner: "student", color: "#185FA5", bg: "#E6F1FB", tbg: "#B5D4F4", tc: "#0C447C",
+            steps: [
+                { icon: "🏠", label: "Student views", desc: "Available exams, upcoming exams, completed exams, results, certificates.", pills: ["Available", "Upcoming", "Completed", "Results", "Certificates"] }
+            ]
+        },
+        {
+            num: "08", title: "Start Exam", owner: "student", color: "#185FA5", bg: "#E6F1FB", tbg: "#B5D4F4", tc: "#0C447C",
+            steps: [
+                { icon: "▶️", label: "Backend creates session", desc: "Inserts into exam_sessions: session_id, student_id, exam_id, start_time, status=ACTIVE.", pills: ["session_id", "student_id", "exam_id", "status=ACTIVE"] }
+            ]
+        },
+        {
+            num: "09", title: "Exam Screen", owner: "student", color: "#185FA5", bg: "#E6F1FB", tbg: "#B5D4F4", tc: "#0C447C",
+            steps: [
+                { icon: "🖥️", label: "Student UI", desc: "Timer, question navigator, question area, submit button." },
+                { icon: "🔀", label: "Randomized questions", desc: "Questions and options are randomized based on exam settings.", pills: ["Randomized questions", "Randomized options"] }
+            ]
+        },
+        {
+            num: "10", title: "Anti-Cheating Engine", owner: "backend", color: "#993C1D", bg: "#FAECE7", tbg: "#F5C4B3", tc: "#4A1B0C",
+            steps: [
+                { icon: "🔁", label: "Tab switch detection", desc: "Frontend listens to visibilitychange event → POST /tab-switch → saved to proctor_logs, tab_switches++.", pills: ["TAB_SWITCH", "proctor_logs"] },
+                { icon: "🪟", label: "Window focus loss", desc: "Detects blur event → logs WINDOW_BLUR to proctor_logs.", pills: ["WINDOW_BLUR"] },
+                { icon: "📸", label: "Webcam monitoring", desc: "Every X seconds: capture snapshot → POST /snapshot → save JPG to /uploads/snapshots/sessionId/ → run face detection → store face_count and violation_type.", pills: ["No Face", "Multiple Faces", "Tab Switch", "Window Blur"] }
+            ]
+        },
+        {
+            num: "11", title: "Answer Submission", owner: "student", color: "#185FA5", bg: "#E6F1FB", tbg: "#B5D4F4", tc: "#0C447C",
+            steps: [
+                { icon: "✅", label: "MCQ answer", desc: "Student selects option → saved to mcq_answers." },
+                { icon: "💻", label: "Coding answer", desc: "Student writes code → saved to coding_submissions." },
+                { icon: "🗃️", label: "SQL answer", desc: "Student writes query → saved to sql_submissions." },
+                { icon: "🌐", label: "Web dev answer", desc: "Student writes HTML, CSS, JavaScript → saved to webdev_submissions." }
+            ]
+        },
+        {
+            num: "12", title: "Exam Submission", owner: "student", color: "#185FA5", bg: "#E6F1FB", tbg: "#B5D4F4", tc: "#0C447C",
+            steps: [
+                { icon: "📤", label: "Submit exam", desc: "Student clicks Submit, or server timer expires → exam_sessions status=COMPLETED.", pills: ["status=COMPLETED"] }
+            ]
+        },
+        {
+            num: "13", title: "Auto Grading", owner: "backend", color: "#0F6E56", bg: "#E1F5EE", tbg: "#9FE1CB", tc: "#085041",
+            steps: [
+                { icon: "✅", label: "MCQ grading", desc: "Compares selected option to correct option → calculates MCQ score." },
+                { icon: "💻", label: "Coding grading", desc: "Frontend sends passed / total test cases → calculates marks earned." },
+                { icon: "🗃️", label: "SQL grading", desc: "Frontend sends passed / total checks → calculates marks earned." },
+                { icon: "🌐", label: "Web dev grading", desc: "Frontend sends evaluation score → calculates marks earned." }
+            ]
+        },
+        {
+            num: "14", title: "Result Generation", owner: "backend", color: "#0F6E56", bg: "#E1F5EE", tbg: "#9FE1CB", tc: "#085041",
+            steps: [
+                { icon: "📊", label: "Calculate scores", desc: "MCQ + Coding + SQL + Web Dev = total score → percentage → grade → Pass/Fail → saved to exam_results.", pills: ["Total Score", "Percentage", "Grade", "Pass/Fail"] }
+            ]
+        },
+        {
+            num: "15", title: "Result Display", owner: "student", color: "#185FA5", bg: "#E6F1FB", tbg: "#B5D4F4", tc: "#0C447C",
+            steps: [
+                { icon: "📋", label: "Student views results", desc: "Retrieves exam name, marks, percentage, grade, pass/fail status.", pills: ["Exam Name", "Marks", "Percentage", "Grade", "Pass/Fail"] }
+            ]
+        },
+        {
+            num: "16", title: "Certificate Generation", owner: "backend", color: "#0F6E56", bg: "#E1F5EE", tbg: "#9FE1CB", tc: "#085041",
+            steps: [
+                { icon: "🏆", label: "Conditional generation", desc: "Condition: show_certificate=true AND Pass=true → generate PDF via iTextPDF → store to uploads/certificates/ → save to certificates table.", pills: ["iTextPDF", "show_certificate=true", "Pass=true"] }
+            ]
+        },
+        {
+            num: "17", title: "Admin Analytics", owner: "admin", color: "#534AB7", bg: "#EEEDFE", tbg: "#CECBF6", tc: "#3C3489",
+            steps: [
+                { icon: "📈", label: "Metrics retrieved", desc: "Total students, total exams, pass %, fail %, average score, top performers, most difficult questions, violation counts." },
+                { icon: "📊", label: "Charts displayed", desc: "Pass/fail chart, exam-wise performance, student ranking, violation analytics.", pills: ["Pass/Fail Chart", "Exam Performance", "Student Ranking", "Violation Analytics"] }
+            ]
+        },
+        {
+            num: "18", title: "Admin Proctor Log Review", owner: "admin", color: "#534AB7", bg: "#EEEDFE", tbg: "#CECBF6", tc: "#3C3489",
+            steps: [
+                { icon: "🔍", label: "Admin reviews logs", desc: "Views student, exam, violation type, timestamp, snapshot.", pills: ["proctor_logs", "webcam_snapshots"] }
+            ]
+        }
+    ];
+
+    const ownerLabel = { admin: "Admin", backend: "Backend", student: "Student" };
+    const ownerColor = {
+        admin: { bg: "#EEEDFE", tc: "#3C3489", border: "#AFA9EC" },
+        backend: { bg: "#E1F5EE", tc: "#085041", border: "#5DCAA5" },
+        student: { bg: "#E6F1FB", tc: "#0C447C", border: "#85B7EB" }
+    };
+
+    const container = document.getElementById("phases");
+
+    phases.forEach((p, i) => {
+        const oc = ownerColor[p.owner];
+        const div = document.createElement("div");
+        div.className = "phase";
+        div.innerHTML = `
+    <div class="phase-header" onclick="toggle(${i})">
+      <div class="phase-num" style="background:${p.tbg};color:${p.tc}">${p.num}</div>
+      <div class="phase-title">${p.title}</div>
+      <div class="phase-tag" style="background:${oc.bg};color:${oc.tc};border-color:${oc.border}">${ownerLabel[p.owner]}</div>
+      <i class="ti ti-chevron-down chevron" id="chev${i}" aria-hidden="true"></i>
+    </div>
+    <div class="phase-body" id="body${i}">
+      <div class="steps">
+        ${p.steps.map(s => `
+          <div class="step">
+            <div class="step-icon">${s.icon}</div>
+            <div class="step-content">
+              <div class="step-label">${s.label}</div>
+              <div class="step-desc">${s.desc}</div>
+              ${s.pills ? `<div class="pills">${s.pills.map(pl => `<span class="pill" style="background:${p.tbg};color:${p.tc};border-color:${p.color}33">${pl}</span>`).join("")}</div>` : ""}
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  `;
+        container.appendChild(div);
+    });
+
+    function toggle(i) {
+        const body = document.getElementById("body" + i);
+        const chev = document.getElementById("chev" + i);
+        const open = body.classList.contains("open");
+        body.classList.toggle("open", !open);
+        chev.classList.toggle("open", !open);
+    }
+
+    const flowNodes = [
+        { label: "Admin login", owner: "admin" },
+        { label: "Create questions", owner: "admin" },
+        { label: "Create exam", owner: "admin" },
+        { label: "Student registers", owner: "student" },
+        { label: "Student login", owner: "student" },
+        { label: "Start exam", owner: "student" },
+        { label: "Anti-cheating active", owner: "backend" },
+        { label: "Answer questions", owner: "student" },
+        { label: "Submit exam", owner: "student" },
+        { label: "Auto grading", owner: "backend" },
+        { label: "Result generation", owner: "backend" },
+        { label: "Certificate", owner: "backend" },
+        { label: "Analytics & proctor review", owner: "admin" },
+    ];
+
+    const flowWrap = document.getElementById("flow");
+    flowNodes.forEach((n, i) => {
+        const oc = ownerColor[n.owner];
+        const node = document.createElement("span");
+        node.className = "flow-node";
+        node.style.cssText = `background:${oc.bg};color:${oc.tc};border-color:${oc.border}`;
+        node.textContent = n.label;
+        flowWrap.appendChild(node);
+        if (i < flowNodes.length - 1) {
+            const arr = document.createElement("span");
+            arr.className = "flow-arrow";
+            arr.textContent = "→";
+            flowWrap.appendChild(arr);
+        }
+    });
+
+    const legend = document.createElement("div");
+    legend.style.cssText = "width:100%;margin-top:14px;display:flex;gap:12px;font-size:11px;padding-top:12px;border-top:0.5px solid var(--color-border-tertiary)";
+    [["admin", "Admin"], ["student", "Student"], ["backend", "Backend"]].forEach(([k, l]) => {
+        const oc = ownerColor[k];
+        legend.innerHTML += `<span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:50%;background:${oc.bg};border:1px solid ${oc.border};display:inline-block"></span><span style="color:var(--color-text-secondary)">${l}</span></span>`;
+    });
+    flowWrap.querySelector(".flow-steps").appendChild(legend);
+</script>
