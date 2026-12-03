@@ -1,0 +1,33 @@
+{
+  "initMCQ": [
+    {"id":1,"type":"mcq","subj":"Math","diff":"Easy","q":"If 2x + 5 = 15, what is x?","opts":["3","4","5","6"],"ans":2,"marks":2},
+    {"id":2,"type":"mcq","subj":"CS","diff":"Medium","q":"Time complexity of binary search?","opts":["O(n)","O(log n)","O(n²)","O(1)"],"ans":1,"marks":3},
+    {"id":3,"type":"mcq","subj":"Physics","diff":"Easy","q":"SI unit of force?","opts":["Joule","Watt","Newton","Pascal"],"ans":2,"marks":1},
+    {"id":4,"type":"mcq","subj":"CS","diff":"Easy","q":"Which follows LIFO order?","opts":["Queue","Linked List","Stack","Tree"],"ans":2,"marks":2},
+    {"id":5,"type":"mcq","subj":"Math","diff":"Hard","q":"Derivative of sin(x)?","opts":["cos(x)","-cos(x)","sin(x)","-sin(x)"],"ans":0,"marks":3}
+  ],
+  "initCoding": [
+    {"id":"c1","type":"coding","subj":"CS","diff":"Easy","marks":10,"title":"Two Sum","tags":["Array","Hash Map"],"desc":"Return indices of two numbers that add up to target.","examples":[{"inp":"nums=[2,7,11,15], target=9","out":"[0,1]"}],"constraints":["2 ≤ nums.length ≤ 10⁴"],"tests":[{"inp":"[2,7,11,15], 9","exp":"[0,1]"},{"inp":"[3,2,4], 6","exp":"[1,2]"}]},
+    {"id":"c2","type":"coding","subj":"CS","diff":"Easy","marks":10,"title":"Palindrome Check","tags":["String"],"desc":"Return true if the string is a palindrome.","examples":[{"inp":"s=\"racecar\"","out":"true"}],"constraints":["1 ≤ s.length ≤ 2×10⁵"],"tests":[{"inp":"\"racecar\"","exp":"true"},{"inp":"\"hello\"","exp":"false"}]}
+  ],
+  "initSQL": [
+    {"id":"s1","type":"sql","subj":"DB","diff":"Easy","marks":10,"title":"Retrieve All Employees","desc":"Write a SQL query to retrieve all columns from the employees table.","expectedOutput":[{"id":1,"name":"Alice","dept":"Engineering","salary":90000},{"id":2,"name":"Bob","dept":"Marketing","salary":75000}],"schema":{"employees":[{"col":"id","type":"INT PK"},{"col":"name","type":"VARCHAR(100)"},{"col":"dept","type":"VARCHAR(100)"},{"col":"salary","type":"INT"}]}}
+  ],
+  "initWebDev": [
+    {"id":"w1","type":"webdev","subj":"Web","diff":"Easy","marks":10,"title":"Responsive Navbar","desc":"Create a responsive navigation bar with logo on left, links on right, dark background, hover effects.","starterHtml":"<!DOCTYPE html>\n<html>\n<head>\n  <style>\n    body { margin: 0; font-family: sans-serif; }\n  </style>\n</head>\n<body>\n  <nav>\n    <div class=\"logo\">TestNexus</div>\n    <ul>\n      <li><a href=\"#\">Home</a></li>\n      <li><a href=\"#\">About</a></li>\n    </ul>\n  </nav>\n</body>\n</html>","criteria":["Logo on left","Links on right","Dark background","Hover effects","Flexbox layout"]}
+  ],
+  "sampleStudents": [
+    {"n":"Aditya Sharma","r":"CS2021001","br":"CSE","sc":85,"st":"Active"},
+    {"n":"Priya Patel","r":"CS2021002","br":"CSE","sc":92,"st":"Active"},
+    {"n":"Rohit Kumar","r":"EC2021015","br":"ECE","sc":71,"st":"Active"},
+    {"n":"Neha Singh","r":"CS2022010","br":"CSE","sc":88,"st":"Active"},
+    {"n":"Vikram Rao","r":"ME2021008","br":"Mech","sc":65,"st":"Inactive"}
+  ],
+  "codeStarters": {
+    "python": "def solution(nums, target):\n    seen = {}\n    for i, num in enumerate(nums):\n        comp = target - num\n        if comp in seen:\n            return [seen[comp], i]\n        seen[num] = i\n    return []",
+    "javascript": "function solution(nums, target) {\n  const seen = new Map();\n  for (let i = 0; i < nums.length; i++) {\n    const comp = target - nums[i];\n    if (seen.has(comp)) return [seen.get(comp), i];\n    seen.set(nums[i], i);\n  }\n  return [];\n}",
+    "java": "class Solution {\n    public int[] solution(int[] nums, int target) {\n        java.util.Map<Integer,Integer> seen = new java.util.HashMap<>();\n        for (int i = 0; i < nums.length; i++) {\n            int comp = target - nums[i];\n            if (seen.containsKey(comp)) return new int[]{seen.get(comp), i};\n            seen.put(nums[i], i);\n        }\n        return new int[]{};\n    }\n}",
+    "cpp": "class Solution {\npublic:\n    vector<int> solution(vector<int>& nums, int target) {\n        unordered_map<int,int> seen;\n        for (int i = 0; i < (int)nums.size(); i++) {\n            int comp = target - nums[i];\n            if (seen.count(comp)) return {seen[comp], i};\n            seen[nums[i]] = i;\n        }\n        return {};\n    }\n};"
+  },
+  "maxTabs": 5
+}

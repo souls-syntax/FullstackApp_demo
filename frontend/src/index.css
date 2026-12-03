@@ -1,0 +1,167 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+/* TestNexus dark mode is driven by <html data-theme="dark">, not the OS
+   preference. Register a `dark:` variant that responds to that attribute so
+   Tailwind utilities can opt into dark styles the same way the legacy CSS did. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  --bg: #eef4fb;
+  --surf: #ffffff;
+  --s2: #f1f6fc;
+  --s3: #e3edf7;
+  --b: rgba(22, 58, 94, .09);
+  --b2: rgba(22, 58, 94, .16);
+  --ac: #2b7fb8;
+  --ac2: #163a5e;
+  --ac3: #1aa6c2;
+  --danger: #e0455e;
+  --warn: #e0902a;
+  --tx: #16324f;
+  --tx2: #5d7793;
+  --tx3: #a3b6c9;
+  --shadow-sm: 0 1px 3px rgba(22, 58, 94, .06);
+  --shadow: 0 4px 20px rgba(22, 58, 94, .08);
+  --shadow-lg: 0 12px 40px rgba(22, 58, 94, .14);
+  --grad: linear-gradient(135deg, #2b7fb8, #163a5e);
+  --grad-teal: linear-gradient(135deg, #2b7fb8, #1aa6c2);
+}
+
+[data-theme="dark"] {
+  --bg: #0d121c;
+  --surf: #161c29;
+  --s2: #1c2433;
+  --s3: #252e40;
+  --b: rgba(150, 180, 220, .12);
+  --b2: rgba(150, 180, 220, .22);
+  --ac: #5b9fe0;
+  --ac2: #8fc3f4;
+  --ac3: #3ad1c9;
+  --danger: #ff6b81;
+  --warn: #f5a93f;
+  --tx: #eef3fa;
+  --tx2: #a9b7cc;
+  --tx3: #6c7c93;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, .35);
+  --shadow: 0 4px 20px rgba(0, 0, 0, .45);
+  --shadow-lg: 0 12px 40px rgba(0, 0, 0, .55);
+  --grad: linear-gradient(135deg, #5b9fe0, #2b5d8c);
+  --grad-teal: linear-gradient(135deg, #5b9fe0, #3ad1c9);
+}
+
+/* Semantic color tokens + shadows, all backed by the live CSS variables so a
+   single theme flip at <html data-theme> re-skins the entire app. */
+@theme {
+  --color-background: var(--bg);
+  --color-surface: var(--surf);
+  --color-surface-2: var(--s2);
+  --color-surface-3: var(--s3);
+  --color-line: var(--b);
+  --color-line-strong: var(--b2);
+
+  --color-primary: var(--ac);
+  --color-secondary: var(--ac2);
+  --color-accent: var(--ac3);
+  --color-danger: var(--danger);
+  --color-warning: var(--warn);
+  --color-success: var(--ac3);
+  --color-foreground: var(--tx);
+  --color-muted: var(--tx2);
+  --color-faint: var(--tx3);
+
+  --font-display: 'Plus Jakarta Sans', sans-serif;
+  --font-sans: 'DM Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --shadow-card: var(--shadow-sm);
+  --shadow-card-lg: var(--shadow);
+  --shadow-card-xl: var(--shadow-lg);
+
+  /* keyframes Tailwind utilities can't produce (gradient-mesh drift, glow). */
+  --animate-blink: blink 1.3s ease-in-out infinite;
+  --animate-spin-slow: spin 1s linear infinite;
+  --animate-mesh-1: auth-mesh-1 12s ease-in-out infinite alternate;
+  --animate-mesh-2: auth-mesh-2 15s ease-in-out infinite alternate;
+  --animate-mesh-3: auth-mesh-3 18s ease-in-out infinite alternate;
+  --animate-card-in: auth-card-in .55s cubic-bezier(.2, .7, .3, 1);
+  --animate-card-glow: auth-glow 6s ease-in-out 1s infinite;
+}
+
+@keyframes blink { 0%, 100% { opacity: 1 } 50% { opacity: .4 } }
+@keyframes spin { to { transform: rotate(360deg) } }
+@keyframes auth-mesh-1 { 0% { transform: translate(0, 0) scale(1) } 100% { transform: translate(90px, 55px) scale(1.18) } }
+@keyframes auth-mesh-2 { 0% { transform: translate(0, 0) scale(1) } 100% { transform: translate(-85px, -45px) scale(1.14) } }
+@keyframes auth-mesh-3 { 0% { transform: translate(0, 0) scale(1) } 100% { transform: translate(60px, -70px) scale(1.1) } }
+@keyframes auth-card-in { 0% { opacity: 0; transform: translateY(10px) scale(.985) } 100% { opacity: 1; transform: translateY(0) scale(1) } }
+@keyframes auth-glow { 0%, 100% { box-shadow: var(--shadow-lg) } 50% { box-shadow: 0 12px 48px rgba(43, 127, 184, .28), var(--shadow-lg) } }
+
+/* Tailwind preflight sets html{line-height:1.5}; the legacy app relied on the
+   browser default, so restore it here (unlayered beats Tailwind's layered
+   preflight regardless of source order). */
+html, body { line-height: normal; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}
+
+/* ---------- Theme Scrollbar ---------- */
+
+/* Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ac) var(--s2);
+}
+
+/* Chrome, Edge, Safari */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--s2);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--ac), var(--ac3));
+  border-radius: 999px;
+  border: 2px solid var(--s2);
+  transition: background .2s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, var(--ac3), var(--ac2));
+}
+
+::-webkit-scrollbar-corner {
+  background: var(--s2);
+}
+
+/* Prevent accidental wheel changes on number inputs */
+.no-spinner-scroll {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.no-spinner-scroll::-webkit-outer-spin-button,
+.no-spinner-scroll::-webkit-inner-spin-button {
+  margin: 0;
+}
+
+/* Prevent mouse wheel changing value */
+.no-spinner-scroll:focus {
+  outline: none;
+}
+
+.no-spinner {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.no-spinner::-webkit-inner-spin-button,
+.no-spinner::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
